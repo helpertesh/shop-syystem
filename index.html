@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Shop Management System - Daily Tracker for tracking sales, purchases, and balances">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shop Tracker">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <title>Shop Management System - Daily Tracker</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512x512.png">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: #0d182f;
+            color: #b59090;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        #adminDashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        #adminDashboard .admin-grid {
+            margin-top: 20px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .shop-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #3b82f6;
+        }
+
+        .shop-card h3 {
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .shop-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #c9cbd1, #585f69);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .admin-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .admin-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .shop-select select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: rgb(156, 27, 27);
+            font-weight: 600;
+        }
+
+        .date-display {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            background: white;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab {
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab i {
+            font-size: 18px;
+        }
+
+        .tab span {
+            font-size: 11px;
+        }
+
+        .tab.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .stat-box.green {
+            border-left-color: #10b981;
+        }
+
+        .stat-box.purple {
+            border-left-color: #8b5cf6;
+        }
+
+        .stat-box.red {
+            border-left-color: #ef4444;
+        }
+
+        .stat-box.orange {
+            border-left-color: #f59e0b;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Quick Amounts */
+        .quick-amounts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .amount-btn {
+            padding: 8px 16px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .amount-btn:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        /* Items List */
+        .items-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+
+        /* Total Row */
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-top: 2px solid #e5e7eb;
+            font-weight: 700;
+            font-size: 18px;
+            color: #1f2937;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Section */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+        <!-- Header -->
+    <div class="header">
+        <div class="header-top">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <h1 style="margin: 0;"><i class="fas fa-store"></i> Shop Tracker</h1>
+                <!-- Welcome Message -->
+                <div id="welcomeMessage" style="display: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.95);">
+                    👋 Welcome back, <span id="userNameDisplay" style="font-weight: 600;"></span>!
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="admin-toggle" onclick="toggleAdminView()" id="adminToggle">
+                    <i class="fas fa-chart-line"></i> Admin View
+                </button>
+                <div class="shop-select">
+                    <select id="shopSelect" onchange="loadShopData()">
+                        <option value="001">Shop 001 - Mombasa Main</option>
+                        <option value="002">Shop 002 - Nairobi Westgate</option>
+                        <option value="003">Shop 003 - Kisumu Central</option>
+                        <option value="004">Shop 004 - Nakuru Plaza</option>
+                        <option value="005">Shop 005 - Eldoret Market</option>
+                        <option value="006">Shop 006 - Thika Road</option>
+                        <option value="007">Shop 007 - Mombasa Road</option>
+                        <option value="008">Shop 008 - Westlands</option>
+                        <option value="009">Shop 009 - Karen</option>
+                        <option value="010">Shop 010 - Rongai</option>
+                        <option value="011">Shop 011 - Ngong</option>
+                        <option value="012">Shop 012 - Kasarani</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="date-display">
+            <span id="currentDate"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="section hidden">
+            <div class="admin-header">
+                <h2><i class="fas fa-chart-bar"></i> All Shops Overview</h2>
+                <button class="btn btn-primary" onclick="toggleAdminView()">
+                    <i class="fas fa-arrow-left"></i> Back to Shop View
+                </button>
+            </div>
+            <div id="shopsOverview" class="admin-grid">
+                <!-- Shops will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Worker View -->
+        <div id="workerView">
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" onclick="showSection('dashboard')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="tab" onclick="showSection('opening')">
+                    <i class="fas fa-moon"></i>
+                    <span>Last Night</span>
+                </div>
+                <div class="tab" onclick="showSection('purchase')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Buy Goods</span>
+                </div>
+                <div class="tab" onclick="showSection('cash')">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Cash</span>
+                </div>
+                <div class="tab" onclick="showSection('summary')">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Report</span>
+                </div>
+            </div>
+
+        <!-- Opening Balance Section (Last Night Sales) -->
+        <div id="opening" class="section">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-moon"></i> Last Night Sales</h2>
+                <p style="color: #6b7280; margin-bottom: 15px; font-size: 14px;">
+                    Enter the sales from last night and any deductions to calculate opening balance
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Last Night Total Sales (KES)</label>
+                    <input type="number" class="form-input" id="lastNightSales" placeholder="e.g., 13000" min="0" oninput="calculateOpeningBalance()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Deductions/Expenses (KES)</label>
+                    <input type="number" class="form-input" id="lastNightDeductions" placeholder="e.g., 5000" min="0" oninput="calculateOpeningBalance()">
+                    <small style="color: #6b7280;">Any expenses or amounts taken out</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Opening Balance</label>
+                    <input type="text" class="form-input" id="openingBalance" readonly style="font-weight: bold; color: #10b981; font-size: 20px;">
+                </div>
+
+                <button class="btn btn-success" onclick="saveOpeningBalance()">
+                    <i class="fas fa-save"></i> Save Opening Balance
+                </button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-info-circle"></i> Current Status</h2>
+                <div class="stats-grid">
+                    <div class="stat-box green">
+                        <div class="stat-value" id="displayOpeningBalance">KES 0</div>
+                        <div class="stat-label">Opening Balance</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="displayCashAmount">KES 0</div>
+                        <div class="stat-label">Cash Amount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section active">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-bar"></i> Today's Summary</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box green">
+                        <div class="stat-value" id="openingBalanceDisplay">KES 0</div>
+                        <div class="stat-label">Opening Balance</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="totalPurchases">KES 0</div>
+                        <div class="stat-label">Goods Bought</div>
+                    </div>
+                    <div class="stat-box purple">
+                        <div class="stat-value" id="cashAmountDisplay">KES 0</div>
+                        <div class="stat-label">Cash Amount</div>
+                    </div>
+                    <div class="stat-box" id="remainingBox">
+                        <div class="stat-value" id="remainingAmount">KES 0</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+
+                <div id="profitAlert" class="alert hidden">
+                    <!-- Will show profit status -->
+                </div>
+
+                <div id="dashboardAlert" class="alert hidden" style="margin-top: 15px;">
+                    <!-- Will show calculation status -->
+                </div>
+
+                <button class="btn btn-primary" onclick="showSection('opening')" style="margin-top: 15px;">
+                    <i class="fas fa-moon"></i> Set Last Night Sales
+                </button>
+                
+                <button class="btn btn-success" onclick="showSection('purchase')" style="margin-top: 10px;">
+                    <i class="fas fa-cart-plus"></i> Record Purchase
+                </button>
+
+                <button class="btn btn-warning" onclick="showSection('cash')" style="margin-top: 10px;">
+                    <i class="fas fa-money-bill-wave"></i> Update Cash Amount
+                </button>
+
+                <button class="btn btn-primary" onclick="showSection('summary')" style="margin-top: 10px;">
+                    <i class="fas fa-file-export"></i> View Full Report
+                </button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-history"></i> Recent Activity</h2>
+                <div id="recentActivity">
+                    <p style="text-align: center; color: #9ca3af; padding: 20px;">
+                        <i class="fas fa-inbox"></i><br>
+                        No activity recorded yet
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase Section -->
+        <div id="purchase" class="section">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-box-open"></i> Buy Goods</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" class="form-input" id="itemName" placeholder="e.g., Milk, Bread, Sugar">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" class="form-input" id="itemQty" placeholder="10" min="1" oninput="calculateTotal()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Unit Price (KES)</label>
+                    <input type="number" class="form-input" id="itemPrice" placeholder="150" min="1" oninput="calculateTotal()">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Supplier</label>
+                    <select class="form-input" id="itemSupplier">
+                        <option value="">Select Supplier</option>
+                        <option>Nakumatt Wholesale</option>
+                        <option>Tuskys Suppliers</option>
+                        <option>Quickmart Distributors</option>
+                        <option>Local Market</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Total Cost</label>
+                    <input type="text" class="form-input" id="itemTotal" readonly style="font-weight: bold; color: #3b82f6;">
+                </div>
+
+                <button class="btn btn-primary" onclick="addPurchase()">
+                    <i class="fas fa-plus"></i> Add Purchase
+                </button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-list"></i> Today's Purchases</h2>
+                <div id="purchasesList" class="items-list">
+                    <p style="text-align: center; color: #9ca3af; padding: 20px;">
+                        <i class="fas fa-shopping-cart"></i><br>
+                        No purchases yet
+                    </p>
+                </div>
+                <div class="total-row">
+                    <span>Total Purchases:</span>
+                    <span id="purchasesTotal">KES 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cash Management Section -->
+        <div id="cash" class="section">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-money-bill-wave"></i> M-Pesa & Phone Balances</h2>
+                <p style="color: #6b7280; margin-bottom: 15px; font-size: 14px;">
+                    Enter M-Pesa and Phone balances separately
+                </p>
+                
+                <div style="background: #f0f4ff; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #8b5cf6;">
+                    <h3 style="color: #8b5cf6; margin-bottom: 15px; font-size: 16px;"><i class="fas fa-mobile-alt"></i> M-Pesa Balances</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">M-Pesa Float (KES)</label>
+                        <input type="number" class="form-input" id="mpesaFloatInput" placeholder="e.g., 5000" min="0" oninput="updateCashPreview()">
+                        <small style="color: #6b7280;">M-Pesa float balance</small>
+                        <div class="quick-amounts">
+                            <button class="amount-btn" onclick="setMpesaFloat(1000)">1,000</button>
+                            <button class="amount-btn" onclick="setMpesaFloat(5000)">5,000</button>
+                            <button class="amount-btn" onclick="setMpesaFloat(10000)">10,000</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">M-Pesa Balance (KES)</label>
+                        <input type="number" class="form-input" id="mpesaBalanceInput" placeholder="e.g., 600" min="0" oninput="updateCashPreview()">
+                        <small style="color: #6b7280;">M-Pesa account balance</small>
+                        <div class="quick-amounts">
+                            <button class="amount-btn" onclick="setMpesaBalance(500)">500</button>
+                            <button class="amount-btn" onclick="setMpesaBalance(1000)">1,000</button>
+                            <button class="amount-btn" onclick="setMpesaBalance(2000)">2,000</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #f0f9ff; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #3b82f6;">
+                    <h3 style="color: #3b82f6; margin-bottom: 15px; font-size: 16px;"><i class="fas fa-phone"></i> Phone Balances</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Phone Balance (KES)</label>
+                        <input type="number" class="form-input" id="phoneBalanceInput" placeholder="e.g., 200" min="0" oninput="updateCashPreview()">
+                        <small style="color: #6b7280;">Phone/SIM card balance</small>
+                        <div class="quick-amounts">
+                            <button class="amount-btn" onclick="setPhoneBalance(100)">100</button>
+                            <button class="amount-btn" onclick="setPhoneBalance(500)">500</button>
+                            <button class="amount-btn" onclick="setPhoneBalance(1000)">1,000</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Shop Cash (KES)</label>
+                        <input type="number" class="form-input" id="shopCashInput" placeholder="e.g., 21000" min="0" oninput="updateCashPreview()">
+                        <small style="color: #6b7280;">Shop/Cash balance</small>
+                        <div class="quick-amounts">
+                            <button class="amount-btn" onclick="setShopCash(10000)">10,000</button>
+                            <button class="amount-btn" onclick="setShopCash(20000)">20,000</button>
+                            <button class="amount-btn" onclick="setShopCash(25000)">25,000</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Total Preview</label>
+                    <input type="text" class="form-input" id="cashPreview" readonly style="font-weight: bold; color: #3b82f6; font-size: 18px;">
+                </div>
+
+                <button class="btn btn-success" onclick="saveCashAmount()">
+                    <i class="fas fa-save"></i> Save All Balances
+                </button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-calculator"></i> Calculation</h2>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+                    <div style="background: #f0f4ff; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span>M-Pesa Float:</span>
+                            <strong id="calcMpesaFloat" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span>M-Pesa Balance:</span>
+                            <strong id="calcMpesaBalance" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+                            <span>Total M-Pesa:</span>
+                            <strong id="calcTotalMpesa" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f0f9ff; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span>Phone Balance:</span>
+                            <strong id="calcPhoneBalance" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span>Shop Cash:</span>
+                            <strong id="calcShopCash" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+                            <span>Total Phone:</span>
+                            <strong id="calcTotalPhone" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 18px; font-weight: 600; padding-top: 10px; border-top: 2px solid #e5e7eb;">
+                        <span>Total Available:</span>
+                        <strong id="calcTotal" style="color: #10b981;">KES 0</strong>
+                    </div>
+                    <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; color: #ef4444;">
+                        <span>Goods Bought:</span>
+                        <strong id="calcGoods">KES 0</strong>
+                    </div>
+                    <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 700; color: #1f2937;">
+                        <span>Remaining:</span>
+                        <strong id="calcRemaining" style="color: #10b981;">KES 0</strong>
+                    </div>
+                </div>
+
+                <div id="cashAlert" class="alert hidden">
+                    <!-- Will show calculation status -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div id="summary" class="section">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-file-invoice"></i> Daily Report</h2>
+                
+                <div id="summaryAlert" class="alert">
+                    <!-- Will show summary status -->
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="text" class="form-input" id="summaryDate" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Shop</label>
+                    <input type="text" class="form-input" id="summaryShop" readonly>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box green">
+                        <div class="stat-value" id="summaryOpening">KES 0</div>
+                        <div class="stat-label">Opening Balance</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="summaryPurchases">KES 0</div>
+                        <div class="stat-label">Goods Bought</div>
+                    </div>
+                    <div class="stat-box" style="border-left-color: #8b5cf6;">
+                        <div class="stat-value" id="summaryTotalMpesa">KES 0</div>
+                        <div class="stat-label">Total M-Pesa</div>
+                    </div>
+                    <div class="stat-box" style="border-left-color: #3b82f6;">
+                        <div class="stat-value" id="summaryTotalPhone">KES 0</div>
+                        <div class="stat-label">Total Phone</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="stat-box" id="summaryRemainingBox" style="margin-bottom: 0;">
+                        <div class="stat-value" id="summaryRemaining">KES 0</div>
+                        <div class="stat-label">Remaining Amount</div>
+                    </div>
+                </div>
+
+                <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0;">
+                    <h3 style="margin-bottom: 15px; color: #1f2937;">Calculation Breakdown</h3>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span>Last Night Sales:</span>
+                        <strong id="reportLastNight">KES 0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #ef4444;">
+                        <span>Less Deductions:</span>
+                        <strong id="reportDeductions">KES 0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
+                        <span>Opening Balance:</span>
+                        <strong id="reportOpening" style="color: #10b981;">KES 0</strong>
+                    </div>
+                    <div style="background: #f0f4ff; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                            <span>M-Pesa Float:</span>
+                            <strong id="reportMpesaFloat" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                            <span>M-Pesa Balance:</span>
+                            <strong id="reportMpesaBalance" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; padding-top: 6px; border-top: 1px solid #e5e7eb;">
+                            <span>Total M-Pesa:</span>
+                            <strong id="reportTotalMpesa" style="color: #8b5cf6;">KES 0</strong>
+                        </div>
+                    </div>
+                    <div style="background: #f0f9ff; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                            <span>Phone Balance:</span>
+                            <strong id="reportPhoneBalance" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
+                            <span>Shop Cash:</span>
+                            <strong id="reportShopCash" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; padding-top: 6px; border-top: 1px solid #e5e7eb;">
+                            <span>Total Phone:</span>
+                            <strong id="reportTotalPhone" style="color: #3b82f6;">KES 0</strong>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600; padding-top: 8px; border-top: 2px solid #e5e7eb;">
+                        <span>Total Available:</span>
+                        <strong id="reportTotal" style="color: #10b981; font-size: 18px;">KES 0</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; color: #ef4444;">
+                        <span>Less Goods Bought:</span>
+                        <strong id="reportGoods">KES 0</strong>
+                    </div>
+                    <hr style="border: none; border-top: 2px solid #e5e7eb; margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700;">
+                        <span>Remaining Amount:</span>
+                        <strong id="reportRemaining" style="color: #10b981;">KES 0</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea class="form-input" id="summaryNotes" rows="3" placeholder="Any notes for today..."></textarea>
+                </div>
+
+                <button class="btn btn-success" onclick="submitDailyReport()">
+                    <i class="fas fa-paper-plane"></i> SUBMIT DAILY REPORT
+                </button>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data structure
+        let dailyData = {
+            openingBalance: 0,
+            lastNightSales: 0,
+            lastNightDeductions: 0,
+            // M-Pesa balances
+            mpesaFloat: 0,
+            mpesaBalance: 0,
+            // Phone balances
+            phoneBalance: 0,
+            shopCash: 0,
+            purchases: [],
+            lastUpdated: new Date().toISOString()
+        };
+
+        // API Configuration
+        // API Configuration - Update this for production deployment
+        // For local development: 'http://localhost:8000/api'
+        // For production: 'https://your-domain.com/api'
+        const API_BASE_URL = window.location.origin + '/api'; // Auto-detect from current URL
+        let useBackend = true; // Toggle to use backend or localStorage (set to true to save to Django admin)
+
+        let isAdminView = false;
+        const SHOP_LIST = [
+            {id: '001', name: 'Shop 001 - Mombasa Main'},
+            {id: '002', name: 'Shop 002 - Nairobi Westgate'},
+            {id: '003', name: 'Shop 003 - Kisumu Central'},
+            {id: '004', name: 'Shop 004 - Nakuru Plaza'},
+            {id: '005', name: 'Shop 005 - Eldoret Market'},
+            {id: '006', name: 'Shop 006 - Thika Road'},
+            {id: '007', name: 'Shop 007 - Mombasa Road'},
+            {id: '008', name: 'Shop 008 - Westlands'},
+            {id: '009', name: 'Shop 009 - Karen'},
+            {id: '010', name: 'Shop 010 - Rongai'},
+            {id: '011', name: 'Shop 011 - Ngong'},
+            {id: '012', name: 'Shop 012 - Kasarani'}
+        ];
+
+        // Get current shop ID
+        function getCurrentShopId() {
+            return document.getElementById('shopSelect').value;
+        }
+
+        // Load shop data from localStorage or API
+        async function loadShopData() {
+            const shopId = getCurrentShopId();
+            
+            if (useBackend) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/shops/${shopId}/daily-data/`);
+                    if (response.ok) {
+                        dailyData = await response.json();
+                    } else {
+                        // Initialize fresh data if not found
+                    dailyData = {
+                        openingBalance: 0,
+                        lastNightSales: 0,
+                        lastNightDeductions: 0,
+                        mpesaFloat: 0,
+                        mpesaBalance: 0,
+                        phoneBalance: 0,
+                        shopCash: 0,
+                        purchases: [],
+                        lastUpdated: new Date().toISOString()
+                    };
+                    }
+                } catch (error) {
+                    console.error('Error loading from API, using localStorage:', error);
+                    loadFromLocalStorage();
+                }
+            } else {
+                loadFromLocalStorage();
+            }
+            
+            updateAllDisplays();
+        }
+
+        // Load from localStorage
+        function loadFromLocalStorage() {
+            const shopId = getCurrentShopId();
+            const saved = localStorage.getItem(`shop_${shopId}`);
+            
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    dailyData = {
+                        ...parsed,
+                        mpesaFloat: parsed.mpesaFloat || 0,
+                        mpesaBalance: parsed.mpesaBalance || 0,
+                        phoneBalance: parsed.phoneBalance || 0,
+                        shopCash: parsed.shopCash || 0
+                    };
+                } catch (e) {
+                    console.error('Error loading shop data:', e);
+                    initializeFreshData();
+                }
+            } else {
+                initializeFreshData();
+            }
+        }
+
+        // Initialize fresh data
+        function initializeFreshData() {
+            dailyData = {
+                openingBalance: 0,
+                lastNightSales: 0,
+                lastNightDeductions: 0,
+                mpesaFloat: 0,
+                mpesaBalance: 0,
+                phoneBalance: 0,
+                shopCash: 0,
+                purchases: [],
+                lastUpdated: new Date().toISOString()
+            };
+        }
+
+        // Save shop data to localStorage or API
+        async function saveShopData() {
+            const shopId = getCurrentShopId();
+            dailyData.lastUpdated = new Date().toISOString();
+            
+            if (useBackend) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/shops/${shopId}/daily-data/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(dailyData)
+                    });
+                    if (!response.ok) {
+                        throw new Error('Failed to save to API');
+                    }
+                } catch (error) {
+                    console.error('Error saving to API, using localStorage:', error);
+                    localStorage.setItem(`shop_${shopId}`, JSON.stringify(dailyData));
+                }
+            } else {
+                localStorage.setItem(`shop_${shopId}`, JSON.stringify(dailyData));
+            }
+        }
+
+        // Set current date
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-KE', options);
+            document.getElementById('summaryDate').value = now.toLocaleDateString();
+            document.getElementById('summaryShop').value = document.getElementById('shopSelect').selectedOptions[0].text;
+        }
+
+        // Toggle admin view
+        function toggleAdminView() {
+            isAdminView = !isAdminView;
+            
+            if (isAdminView) {
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                document.getElementById('workerView').style.display = 'none';
+                document.getElementById('adminToggle').innerHTML = '<i class="fas fa-store"></i> Shop View';
+                loadAdminDashboard();
+            } else {
+                document.getElementById('adminDashboard').classList.add('hidden');
+                document.getElementById('workerView').style.display = 'block';
+                document.getElementById('adminToggle').innerHTML = '<i class="fas fa-chart-line"></i> Admin View';
+            }
+        }
+
+        // Load admin dashboard
+        async function loadAdminDashboard() {
+            const container = document.getElementById('shopsOverview');
+            let html = '';
+            
+            for (const shop of SHOP_LIST) {
+                let shopData = {
+                    openingBalance: 0,
+                    mpesaFloat: 0,
+                    mpesaBalance: 0,
+                    phoneBalance: 0,
+                    shopCash: 0,
+                    purchases: [],
+                    lastUpdated: null
+                };
+                
+                if (useBackend) {
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/shops/${shop.id}/daily-data/`);
+                        if (response.ok) {
+                            shopData = await response.json();
+                        }
+                    } catch (error) {
+                        console.error(`Error loading shop ${shop.id}:`, error);
+                        // Fallback to localStorage
+                        const saved = localStorage.getItem(`shop_${shop.id}`);
+                        if (saved) {
+                            try {
+                                shopData = JSON.parse(saved);
+                            } catch (e) {
+                                console.error('Error loading shop data:', e);
+                            }
+                        }
+                    }
+                } else {
+                    const saved = localStorage.getItem(`shop_${shop.id}`);
+                    if (saved) {
+                        try {
+                            shopData = JSON.parse(saved);
+                        } catch (e) {
+                            console.error('Error loading shop data:', e);
+                        }
+                    }
+                }
+                
+                const totalPurchases = shopData.purchases.reduce((sum, p) => sum + p.total, 0);
+                const totalMpesa = (shopData.mpesaFloat || 0) + (shopData.mpesaBalance || 0);
+                const totalPhone = (shopData.phoneBalance || 0) + (shopData.shopCash || 0);
+                const totalAvailable = totalMpesa + totalPhone;
+                const remaining = totalAvailable - totalPurchases;
+                const lastUpdate = shopData.lastUpdated ? new Date(shopData.lastUpdated).toLocaleString() : 'Never';
+                
+                html += `
+                    <div class="shop-card">
+                        <h3>${shop.name}</h3>
+                        <span class="shop-status ${shopData.lastUpdated ? 'status-active' : 'status-pending'}">
+                            ${shopData.lastUpdated ? 'Active' : 'Pending'}
+                        </span>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #6b7280;">Opening Balance:</span>
+                                <strong>KES ${shopData.openingBalance.toLocaleString()}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #6b7280;">Total M-Pesa:</span>
+                                <strong style="color: #8b5cf6;">KES ${totalMpesa.toLocaleString()}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #6b7280;">Total Phone:</span>
+                                <strong style="color: #3b82f6;">KES ${totalPhone.toLocaleString()}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 600;">
+                                <span style="color: #10b981;">Total Available:</span>
+                                <strong style="color: #10b981;">KES ${totalAvailable.toLocaleString()}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #6b7280;">Goods Bought:</span>
+                                <strong style="color: #ef4444;">KES ${totalPurchases.toLocaleString()}</strong>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 10px 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="color: #1f2937; font-weight: 600;">Remaining:</span>
+                                <strong style="color: ${remaining >= 0 ? '#10b981' : '#ef4444'}; font-size: 18px;">
+                                    KES ${remaining.toLocaleString()}
+                                </strong>
+                            </div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #9ca3af;">
+                                Last Updated: ${lastUpdate}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Tab navigation
+        function showSection(sectionId) {
+            if (isAdminView) return;
+            
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // Activate tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                const tabText = tab.querySelector('span').textContent.toLowerCase();
+                if (tabText.includes(sectionId) || 
+                    (sectionId === 'opening' && tabText.includes('last night')) ||
+                    (sectionId === 'cash' && tabText.includes('cash'))) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Update sections
+            if (sectionId === 'summary') {
+                updateSummary();
+            } else if (sectionId === 'dashboard') {
+                updateDashboard();
+            } else if (sectionId === 'cash') {
+                updateCashSection();
+            } else if (sectionId === 'opening') {
+                updateOpeningSection();
+            }
+        }
+
+        // Calculate opening balance
+        function calculateOpeningBalance() {
+            const sales = parseFloat(document.getElementById('lastNightSales').value) || 0;
+            const deductions = parseFloat(document.getElementById('lastNightDeductions').value) || 0;
+            const opening = sales - deductions;
+            document.getElementById('openingBalance').value = opening > 0 ? `KES ${opening.toLocaleString()}` : 'KES 0';
+        }
+
+        // Save opening balance
+        function saveOpeningBalance() {
+            const sales = parseFloat(document.getElementById('lastNightSales').value) || 0;
+            const deductions = parseFloat(document.getElementById('lastNightDeductions').value) || 0;
+            const opening = sales - deductions;
+            
+            if (sales <= 0) {
+                alert('Please enter last night sales amount');
+                return;
+            }
+            
+            dailyData.lastNightSales = sales;
+            dailyData.lastNightDeductions = deductions;
+            dailyData.openingBalance = opening;
+            
+            saveShopData();
+            updateAllDisplays();
+            
+            alert('✅ Opening balance saved!');
+            document.getElementById('lastNightSales').value = '';
+            document.getElementById('lastNightDeductions').value = '';
+        }
+
+        // Update opening section
+        function updateOpeningSection() {
+            document.getElementById('lastNightSales').value = dailyData.lastNightSales || '';
+            document.getElementById('lastNightDeductions').value = dailyData.lastNightDeductions || '';
+            calculateOpeningBalance();
+        }
+
+        // Update cash preview
+        function updateCashPreview() {
+            const mpesaFloat = parseFloat(document.getElementById('mpesaFloatInput').value) || 0;
+            const mpesaBalance = parseFloat(document.getElementById('mpesaBalanceInput').value) || 0;
+            const phoneBalance = parseFloat(document.getElementById('phoneBalanceInput').value) || 0;
+            const shopCash = parseFloat(document.getElementById('shopCashInput').value) || 0;
+            
+            const totalMpesa = mpesaFloat + mpesaBalance;
+            const totalPhone = phoneBalance + shopCash;
+            const total = totalMpesa + totalPhone;
+            
+            document.getElementById('cashPreview').value = total > 0 
+                ? `KES ${total.toLocaleString()} (M-Pesa: ${totalMpesa.toLocaleString()} + Phone: ${totalPhone.toLocaleString()})` 
+                : '';
+        }
+
+        // Set M-Pesa float
+        function setMpesaFloat(amount) {
+            document.getElementById('mpesaFloatInput').value = amount;
+            updateCashPreview();
+        }
+
+        // Set M-Pesa balance
+        function setMpesaBalance(amount) {
+            document.getElementById('mpesaBalanceInput').value = amount;
+            updateCashPreview();
+        }
+
+        // Set Phone balance
+        function setPhoneBalance(amount) {
+            document.getElementById('phoneBalanceInput').value = amount;
+            updateCashPreview();
+        }
+
+        // Set Shop cash
+        function setShopCash(amount) {
+            document.getElementById('shopCashInput').value = amount;
+            updateCashPreview();
+        }
+
+        // Save all balances
+        async function saveCashAmount() {
+            const mpesaFloat = parseFloat(document.getElementById('mpesaFloatInput').value) || 0;
+            const mpesaBalance = parseFloat(document.getElementById('mpesaBalanceInput').value) || 0;
+            const phoneBalance = parseFloat(document.getElementById('phoneBalanceInput').value) || 0;
+            const shopCash = parseFloat(document.getElementById('shopCashInput').value) || 0;
+            
+            if (mpesaFloat <= 0 && mpesaBalance <= 0 && phoneBalance <= 0 && shopCash <= 0) {
+                alert('Please enter at least one balance amount');
+                return;
+            }
+            
+            dailyData.mpesaFloat = mpesaFloat;
+            dailyData.mpesaBalance = mpesaBalance;
+            dailyData.phoneBalance = phoneBalance;
+            dailyData.shopCash = shopCash;
+            
+            await saveShopData();
+            updateAllDisplays();
+            
+            alert('✅ All balances saved!');
+            document.getElementById('mpesaFloatInput').value = '';
+            document.getElementById('mpesaBalanceInput').value = '';
+            document.getElementById('phoneBalanceInput').value = '';
+            document.getElementById('shopCashInput').value = '';
+            document.getElementById('cashPreview').value = '';
+        }
+
+        // Update cash section
+        function updateCashSection() {
+            const totalPurchases = dailyData.purchases.reduce((sum, p) => sum + p.total, 0);
+            const totalMpesa = dailyData.mpesaFloat + dailyData.mpesaBalance;
+            const totalPhone = dailyData.phoneBalance + dailyData.shopCash;
+            const totalAvailable = totalMpesa + totalPhone;
+            const remaining = totalAvailable - totalPurchases;
+            
+            // Update M-Pesa section
+            document.getElementById('calcMpesaFloat').textContent = `KES ${dailyData.mpesaFloat.toLocaleString()}`;
+            document.getElementById('calcMpesaBalance').textContent = `KES ${dailyData.mpesaBalance.toLocaleString()}`;
+            document.getElementById('calcTotalMpesa').textContent = `KES ${totalMpesa.toLocaleString()}`;
+            
+            // Update Phone section
+            document.getElementById('calcPhoneBalance').textContent = `KES ${dailyData.phoneBalance.toLocaleString()}`;
+            document.getElementById('calcShopCash').textContent = `KES ${dailyData.shopCash.toLocaleString()}`;
+            document.getElementById('calcTotalPhone').textContent = `KES ${totalPhone.toLocaleString()}`;
+            
+            // Update totals
+            document.getElementById('calcTotal').textContent = `KES ${totalAvailable.toLocaleString()}`;
+            document.getElementById('calcGoods').textContent = `KES ${totalPurchases.toLocaleString()}`;
+            document.getElementById('calcRemaining').textContent = `KES ${remaining.toLocaleString()}`;
+            
+            // Update alert
+            const cashAlert = document.getElementById('cashAlert');
+            if (remaining >= 0) {
+                cashAlert.innerHTML = `<i class="fas fa-check-circle"></i> Remaining: KES ${remaining.toLocaleString()}`;
+                cashAlert.className = 'alert alert-success';
+            } else {
+                cashAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Shortfall: KES ${Math.abs(remaining).toLocaleString()}`;
+                cashAlert.className = 'alert alert-warning';
+            }
+            cashAlert.classList.remove('hidden');
+        }
+
+        // Calculate purchase total
+        function calculateTotal() {
+            const qty = parseFloat(document.getElementById('itemQty').value) || 0;
+            const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const total = qty * price;
+            document.getElementById('itemTotal').value = total > 0 ? `KES ${total.toLocaleString()}` : '';
+            return total;
+        }
+
+        // Add purchase
+        function addPurchase() {
+            const name = document.getElementById('itemName').value.trim();
+            const qty = document.getElementById('itemQty').value;
+            const price = document.getElementById('itemPrice').value;
+            const supplier = document.getElementById('itemSupplier').value;
+            
+            if (!name || !qty || !price) {
+                alert('Please fill item name, quantity and price');
+                return;
+            }
+            
+            if (parseFloat(price) <= 0 || parseFloat(qty) <= 0) {
+                alert('Please enter valid numbers');
+                return;
+            }
+            
+            const total = parseFloat(qty) * parseFloat(price);
+            const purchase = {
+                id: Date.now(),
+                name: name,
+                qty: qty,
+                price: parseFloat(price),
+                supplier: supplier,
+                total: total,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            
+            dailyData.purchases.push(purchase);
+            
+            // Save to localStorage
+            saveShopData();
+            
+            // Update UI
+            updatePurchasesList();
+            updateDashboard();
+            updateCashSection();
+            
+            // Clear form
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQty').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemSupplier').value = '';
+            document.getElementById('itemTotal').value = '';
+            
+            // Show success
+            alert('✅ Purchase recorded!');
+        }
+
+        // Update purchases list
+        function updatePurchasesList() {
+            const listEl = document.getElementById('purchasesList');
+            const totalEl = document.getElementById('purchasesTotal');
+            
+            if (dailyData.purchases.length === 0) {
+                listEl.innerHTML = '<p style="text-align: center; color: #9ca3af; padding: 20px;"><i class="fas fa-shopping-cart"></i><br>No purchases yet</p>';
+                totalEl.textContent = 'KES 0';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            dailyData.purchases.forEach(p => {
+                total += p.total;
+                html += `
+                    <div class="item-row">
+                        <div>
+                            <strong>${p.name}</strong><br>
+                            <small style="color: #6b7280;">${p.qty} × KES ${p.price.toLocaleString()} | ${p.time}</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong style="color: #3b82f6;">KES ${p.total.toLocaleString()}</strong><br>
+                            <button class="delete-btn" onclick="deletePurchase(${p.id})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listEl.innerHTML = html;
+            totalEl.textContent = `KES ${total.toLocaleString()}`;
+        }
+
+        // Delete purchase
+        function deletePurchase(id) {
+            if (confirm('Delete this purchase?')) {
+                dailyData.purchases = dailyData.purchases.filter(p => p.id !== id);
+                saveShopData();
+                updatePurchasesList();
+                updateDashboard();
+                updateCashSection();
+            }
+        }
+
+        // Update all displays
+        function updateAllDisplays() {
+            updateDashboard();
+            updatePurchasesList();
+            updateCashSection();
+            updateOpeningSection();
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const totalPurchases = dailyData.purchases.reduce((sum, p) => sum + p.total, 0);
+            const totalMpesa = dailyData.mpesaFloat + dailyData.mpesaBalance;
+            const totalPhone = dailyData.phoneBalance + dailyData.shopCash;
+            const totalAvailable = totalMpesa + totalPhone;
+            const remaining = totalAvailable - totalPurchases;
+            
+            // Update values
+            if (document.getElementById('openingBalanceDisplay')) {
+                document.getElementById('openingBalanceDisplay').textContent = `KES ${dailyData.openingBalance.toLocaleString()}`;
+            }
+            if (document.getElementById('totalPurchases')) {
+                document.getElementById('totalPurchases').textContent = `KES ${totalPurchases.toLocaleString()}`;
+            }
+            if (document.getElementById('cashAmountDisplay')) {
+                document.getElementById('cashAmountDisplay').textContent = `KES ${totalAvailable.toLocaleString()}`;
+            }
+            if (document.getElementById('remainingAmount')) {
+                document.getElementById('remainingAmount').textContent = `KES ${remaining.toLocaleString()}`;
+            }
+            
+            // Update remaining box color
+            const remainingBox = document.getElementById('remainingBox');
+            if (remainingBox) {
+                if (remaining >= 0) {
+                    remainingBox.className = 'stat-box green';
+                } else {
+                    remainingBox.className = 'stat-box red';
+                }
+            }
+            
+            // Update dashboard alert
+            const dashboardAlert = document.getElementById('dashboardAlert');
+            if (dashboardAlert) {
+                if (totalMpesa > 0 || totalPhone > 0 || totalPurchases > 0) {
+                    const balanceText = `M-Pesa (KES ${totalMpesa.toLocaleString()}) + Phone (KES ${totalPhone.toLocaleString()}) = ${totalAvailable.toLocaleString()}`;
+                    dashboardAlert.innerHTML = `
+                        <i class="fas fa-calculator"></i> 
+                        ${balanceText} - 
+                        Goods (KES ${totalPurchases.toLocaleString()}) = 
+                        <strong>KES ${remaining.toLocaleString()}</strong>
+                    `;
+                    dashboardAlert.className = remaining >= 0 ? 'alert alert-success' : 'alert alert-warning';
+                    dashboardAlert.classList.remove('hidden');
+                } else {
+                    dashboardAlert.classList.add('hidden');
+                }
+            }
+            
+            // Update opening balance display
+            if (document.getElementById('displayOpeningBalance')) {
+                document.getElementById('displayOpeningBalance').textContent = `KES ${dailyData.openingBalance.toLocaleString()}`;
+            }
+            if (document.getElementById('displayCashAmount')) {
+                document.getElementById('displayCashAmount').textContent = `KES ${totalAvailable.toLocaleString()}`;
+            }
+            
+            // Update recent activity
+            const recentEl = document.getElementById('recentActivity');
+            if (recentEl) {
+                if (dailyData.purchases.length === 0) {
+                    recentEl.innerHTML = '<p style="text-align: center; color: #9ca3af; padding: 20px;"><i class="fas fa-inbox"></i><br>No activity recorded yet</p>';
+                } else {
+                    let html = '';
+                    const recent = dailyData.purchases.slice(-3).reverse();
+                    
+                    recent.forEach(p => {
+                        html += `
+                            <div class="item-row">
+                                <div>
+                                    <i class="fas fa-shopping-cart" style="color: #3b82f6;"></i>
+                                    <strong>${p.name}</strong><br>
+                                    <small style="color: #6b7280;">KES ${p.total.toLocaleString()} | ${p.time}</small>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    recentEl.innerHTML = html;
+                }
+            }
+        }
+
+        // Update summary
+        function updateSummary() {
+            const totalPurchases = dailyData.purchases.reduce((sum, p) => sum + p.total, 0);
+            const totalMpesa = dailyData.mpesaFloat + dailyData.mpesaBalance;
+            const totalPhone = dailyData.phoneBalance + dailyData.shopCash;
+            const totalAvailable = totalMpesa + totalPhone;
+            const remaining = totalAvailable - totalPurchases;
+            
+            // Update values
+            document.getElementById('summaryOpening').textContent = `KES ${dailyData.openingBalance.toLocaleString()}`;
+            document.getElementById('summaryPurchases').textContent = `KES ${totalPurchases.toLocaleString()}`;
+            document.getElementById('summaryTotalMpesa').textContent = `KES ${totalMpesa.toLocaleString()}`;
+            document.getElementById('summaryTotalPhone').textContent = `KES ${totalPhone.toLocaleString()}`;
+            document.getElementById('summaryRemaining').textContent = `KES ${remaining.toLocaleString()}`;
+            
+            // Update remaining box
+            const remainingBox = document.getElementById('summaryRemainingBox');
+            if (remaining >= 0) {
+                remainingBox.className = 'stat-box green';
+            } else {
+                remainingBox.className = 'stat-box red';
+            }
+            
+            // Update report breakdown
+            document.getElementById('reportLastNight').textContent = `KES ${dailyData.lastNightSales.toLocaleString()}`;
+            document.getElementById('reportDeductions').textContent = `KES ${dailyData.lastNightDeductions.toLocaleString()}`;
+            document.getElementById('reportOpening').textContent = `KES ${dailyData.openingBalance.toLocaleString()}`;
+            
+            // M-Pesa section
+            document.getElementById('reportMpesaFloat').textContent = `KES ${dailyData.mpesaFloat.toLocaleString()}`;
+            document.getElementById('reportMpesaBalance').textContent = `KES ${dailyData.mpesaBalance.toLocaleString()}`;
+            document.getElementById('reportTotalMpesa').textContent = `KES ${totalMpesa.toLocaleString()}`;
+            
+            // Phone section
+            document.getElementById('reportPhoneBalance').textContent = `KES ${dailyData.phoneBalance.toLocaleString()}`;
+            document.getElementById('reportShopCash').textContent = `KES ${dailyData.shopCash.toLocaleString()}`;
+            document.getElementById('reportTotalPhone').textContent = `KES ${totalPhone.toLocaleString()}`;
+            
+            // Totals
+            document.getElementById('reportTotal').textContent = `KES ${totalAvailable.toLocaleString()}`;
+            document.getElementById('reportGoods').textContent = `KES ${totalPurchases.toLocaleString()}`;
+            document.getElementById('reportRemaining').textContent = `KES ${remaining.toLocaleString()}`;
+            
+            // Update summary alert
+            const summaryAlert = document.getElementById('summaryAlert');
+            if (remaining >= 0) {
+                summaryAlert.innerHTML = `<i class="fas fa-check-circle"></i> Remaining Amount: KES ${remaining.toLocaleString()}`;
+                summaryAlert.className = 'alert alert-success';
+            } else {
+                summaryAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Shortfall: KES ${Math.abs(remaining).toLocaleString()}`;
+                summaryAlert.className = 'alert alert-warning';
+            }
+            
+            // Update shop name
+            document.getElementById('summaryShop').value = document.getElementById('shopSelect').selectedOptions[0].text;
+        }
+
+        // Submit daily report
+        async function submitDailyReport() {
+            const totalPurchases = dailyData.purchases.reduce((sum, p) => sum + p.total, 0);
+            const totalMpesa = dailyData.mpesaFloat + dailyData.mpesaBalance;
+            const totalPhone = dailyData.phoneBalance + dailyData.shopCash;
+            const totalAvailable = totalMpesa + totalPhone;
+            const remaining = totalAvailable - totalPurchases;
+            const shopName = document.getElementById('shopSelect').selectedOptions[0].text;
+            const notes = document.getElementById('summaryNotes').value;
+            
+            // Create report object (using snake_case for backend compatibility)
+            const report = {
+                date: new Date().toISOString().split('T')[0],
+                shop: shopName,
+                shopId: getCurrentShopId(),
+                opening_balance: dailyData.openingBalance,
+                last_night_sales: dailyData.lastNightSales,
+                last_night_deductions: dailyData.lastNightDeductions,
+                mpesa_float: dailyData.mpesaFloat,
+                mpesa_balance: dailyData.mpesaBalance,
+                phone_balance: dailyData.phoneBalance,
+                shop_cash: dailyData.shopCash,
+                purchases: dailyData.purchases,
+                total_purchases: totalPurchases,
+                total_available: totalAvailable,
+                remaining: remaining,
+                notes: notes,
+                submitted_at: new Date().toISOString()
+            };
+            
+            // Save report to API or localStorage
+            if (useBackend) {
+                try {
+                    // First, save daily data (including purchases) to DailyData
+                    const shopId = getCurrentShopId();
+                    const dailyDataPayload = {
+                        opening_balance: dailyData.openingBalance,
+                        last_night_sales: dailyData.lastNightSales,
+                        last_night_deductions: dailyData.lastNightDeductions,
+                        mpesa_float: dailyData.mpesaFloat,
+                        mpesa_balance: dailyData.mpesaBalance,
+                        phone_balance: dailyData.phoneBalance,
+                        shop_cash: dailyData.shopCash,
+                        purchases: dailyData.purchases.map(p => ({
+                            name: p.name,
+                            qty: p.qty,
+                            price: p.price,
+                            total: p.total,
+                            supplier: p.supplier || ''
+                        }))
+                    };
+                    
+                    const dailyDataResponse = await fetch(`${API_BASE_URL}/shops/${shopId}/daily-data/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(dailyDataPayload)
+                    });
+                    
+                    if (!dailyDataResponse.ok) {
+                        console.warn('Warning: Failed to save daily data, but continuing with report...');
+                    }
+                    
+                    // Then save the report to DailyReport
+                    const reportResponse = await fetch(`${API_BASE_URL}/reports/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(report)
+                    });
+                    
+                    if (!reportResponse.ok) {
+                        throw new Error('Failed to save report to API');
+                    }
+                    
+                    console.log('✅ Report and daily data saved successfully to backend!');
+                } catch (error) {
+                    console.error('Error saving report to API:', error);
+                    // Fallback to localStorage
+                    const reports = JSON.parse(localStorage.getItem('dailyReports') || '[]');
+                    reports.push(report);
+                    localStorage.setItem('dailyReports', JSON.stringify(reports));
+                    alert('⚠️ Failed to save to backend. Data saved to browser storage instead.');
+                }
+            } else {
+                const reports = JSON.parse(localStorage.getItem('dailyReports') || '[]');
+                reports.push(report);
+                localStorage.setItem('dailyReports', JSON.stringify(reports));
+            }
+            
+            // Show confirmation
+            const message = `✅ REPORT SUBMITTED!\n\n` +
+                           `Shop: ${shopName}\n` +
+                           `Date: ${report.date}\n` +
+                           `Opening Balance: KES ${dailyData.openingBalance.toLocaleString()}\n` +
+                           `M-Pesa Float: KES ${dailyData.mpesaFloat.toLocaleString()}\n` +
+                           `M-Pesa Balance: KES ${dailyData.mpesaBalance.toLocaleString()}\n` +
+                           `Total M-Pesa: KES ${totalMpesa.toLocaleString()}\n` +
+                           `Phone Balance: KES ${dailyData.phoneBalance.toLocaleString()}\n` +
+                           `Shop Cash: KES ${dailyData.shopCash.toLocaleString()}\n` +
+                           `Total Phone: KES ${totalPhone.toLocaleString()}\n` +
+                           `Total Available: KES ${totalAvailable.toLocaleString()}\n` +
+                           `Goods Bought: KES ${totalPurchases.toLocaleString()}\n` +
+                           `Remaining: KES ${remaining.toLocaleString()}\n\n` +
+                           `Reset for a new day?`;
+            
+            if (confirm(message)) {
+                // Reset data but keep opening balance for next shift
+                const nextOpeningBalance = remaining; // Next shift starts with remaining
+                dailyData = {
+                    openingBalance: nextOpeningBalance,
+                    lastNightSales: 0,
+                    lastNightDeductions: 0,
+                    mpesaFloat: 0,
+                    mpesaBalance: 0,
+                    phoneBalance: 0,
+                    shopCash: 0,
+                    purchases: [],
+                    lastUpdated: new Date().toISOString()
+                };
+                
+                saveShopData();
+                
+                // Reset UI
+                updatePurchasesList();
+                updateDashboard();
+                updateSummary();
+                updateCashSection();
+                document.getElementById('summaryNotes').value = '';
+                
+                // Go to dashboard
+                showSection('dashboard');
+                
+                // Show success
+                setTimeout(() => {
+                    alert('✅ Report submitted! Ready for a new day!');
+                }, 500);
+            }
+        }
+
+        // Update shop name in summary
+        document.getElementById('shopSelect').addEventListener('change', function() {
+            document.getElementById('summaryShop').value = this.selectedOptions[0].text;
+            loadShopData();
+        });
+
+        // Welcome Message Functionality
+        function initializeWelcomeMessage() {
+            // Get username from localStorage or prompt user
+            let userName = localStorage.getItem('shopTrackerUserName');
+            
+            if (!userName) {
+                // Prompt user for their name
+                userName = prompt('👋 Welcome! Please enter your name:', '');
+                if (userName && userName.trim()) {
+                    userName = userName.trim();
+                    localStorage.setItem('shopTrackerUserName', userName);
+                } else {
+                    userName = 'User'; // Default if user cancels
+                }
+            }
+            
+            // Display welcome message
+            if (userName && userName !== 'User') {
+                document.getElementById('userNameDisplay').textContent = userName;
+                document.getElementById('welcomeMessage').style.display = 'block';
+            }
+        }
+
+        // PWA - Service Worker Registration
+        // Note: During development, you can disable this by commenting out the code below
+        // This allows you to see changes immediately without cache interference
+        const ENABLE_SERVICE_WORKER = true; // Set to false to disable during development
+        
+        if (ENABLE_SERVICE_WORKER && 'serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('✅ Service Worker registered:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('❌ Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA - Install Prompt
+        let deferredPrompt;
+        const installButton = document.createElement('button');
+        installButton.innerHTML = '<i class="fas fa-download"></i> Install App';
+        installButton.className = 'btn btn-primary';
+        installButton.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none;';
+        installButton.onclick = async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to install prompt: ${outcome}`);
+                deferredPrompt = null;
+                installButton.style.display = 'none';
+            }
+        };
+        document.body.appendChild(installButton);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ App installed successfully!');
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+        });
+
+        // Initialize
+        updateDate();
+        loadShopData();
+        initializeWelcomeMessage();
+    </script>
+</body>
+</html>
